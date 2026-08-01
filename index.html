@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دفترچه یادداشت من</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      font-family: Tahoma, sans-serif;
+      padding: 20px;
+      background-color: var(--tg-theme-bg-color, #ffffff);
+      color: var(--tg-theme-text-color, #000000);
+      margin: 0;
+    }
+    h2 { text-align: center; }
+    .input-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    button {
+      padding: 12px 18px;
+      background-color: var(--tg-theme-button-color, #2481cc);
+      color: var(--tg-theme-button-text-color, #ffffff);
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    ul { list-style: none; padding: 0; }
+    li {
+      background: rgba(0, 0, 0, 0.05);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>📝 یادداشت‌های من</h2>
+
+  <div class="input-box">
+    <input type="text" id="noteInput" placeholder="یادداشت جدید بنویسید...">
+    <button onclick="addNote()">افزودن</button>
+  </div>
+
+  <ul id="notesList"></ul>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand(); // بزرگ‌کردن صفحه مینی‌اپ در تلگرام
+
+    // دریافت لیست یادداشت‌ها از حافظه محلی
+    function loadNotes() {
+      const notes = JSON.parse(localStorage.getItem('my_notes') || '[]');
+      const list = document.getElementById('notesList');
+      list.innerHTML = '';
+      notes.forEach((note, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${note}</span> <button onclick="deleteNote(${index})" style="padding: 4px 8px; background: #e74c3c;">حذف</button>`;
+        list.appendChild(li);
+      });
+    }
+
+    // افزودن یادداشت جدید
+    function addNote() {
+      const input = document.getElementById('noteInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const notes = JSON.parse(localStorage.getItem('my_notes') || '[]');
+      notes.push(text);
+      localStorage.setItem('my_notes', JSON.stringify(notes));
+
+      input.value = '';
+      loadNotes();
+    }
+
+    // حذف یادداشت
+    function deleteNote(index) {
+      const notes = JSON.parse(localStorage.getItem('my_notes') || '[]');
+      notes.splice(index, 1);
+      localStorage.setItem('my_notes', JSON.stringify(notes));
+      loadNotes();
+    }
+
+    // بارگذاری اولیه
+    loadNotes();
+  </script>
+</body>
+</html>
